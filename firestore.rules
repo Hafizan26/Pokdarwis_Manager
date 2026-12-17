@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsExistingDocument() {
+      return signedIn()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    function createsOwnDocument() {
+      return signedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function updatesOwnDocument() {
+      return ownsExistingDocument()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    // =====================================
+    // PAKET WISATA
+    // =====================================
+
+    match /paket_wisata/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // ADD-ON WISATA
+    // =====================================
+
+    match /addon_wisata/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // PESANAN
+    // =====================================
+
+    match /pesanan/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // TRANSAKSI KEUANGAN
+    // =====================================
+
+    match /transaksi_keuangan/{transaksiId} {
+      allow create: if createsOwnDocument();
+      allow read: if ownsExistingDocument();
+
+      // Riwayat transaksi tidak boleh diubah atau dihapus.
+      allow update, delete: if false;
+    }
+
+    // =====================================
+    // PROFIL POKDARWIS
+    // =====================================
+
+    match /pokdarwis/{pokdarwisId} {
+
+      // Hanya pemilik yang dapat membaca profil.
+      allow read: if signedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      // Hanya akun pembuat yang dapat membuat Pokdarwis.
+      allow create: if createsOwnDocument();
+
+      // Hanya pemilik yang dapat mengubah profil.
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+
+      // Data Pokdarwis tidak boleh dihapus melalui aplikasi.
+      allow delete: if false;
+    }
+
+    // =====================================
+    // PENGGUNA
+    // =====================================
+
+    match /pengguna/{uid} {
+
+      // Pengguna hanya dapat membaca dokumennya sendiri.
+      allow read: if signedIn()
+        && request.auth.uid == uid;
+
+      // Pembuatan mapping hanya boleh dilakukan
+      // oleh akun yang sedang login.
+      // getAfter memastikan dokumen Pokdarwis
+      // dibuat dalam transaksi yang sama.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'pemilik'
+        && request.resource.data.status == 'aktif'
+        && request.resource.data.pokdarwisId is string
+        && getAfter(
+          /databases/$(database)/documents/pokdarwis/$(request.resource.data.pokdarwisId)
+        ).data.ownerId == request.auth.uid;
+
+      // Role dan hubungan Pokdarwis tidak boleh
+      // diubah langsung oleh pengguna.
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status;
+
+      allow delete: if false;
+    }
+
+    // =====================================
+    // PENGURUS POKDARWIS
+    // =====================================
+
+    match /pengurus/{pengurusId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // ANGGOTA POKDARWIS
+    // =====================================
+
+    match /anggota/{anggotaId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // ARSIP & DOKUMEN LEGALITAS POKDARWIS
+    // =====================================
+
+    match /arsip_dokumen/{arsipId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    // =====================================
+    // BLOKIR COLLECTION LAIN
+    // =====================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

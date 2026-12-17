@@ -1,0 +1,25 @@
+﻿{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "pokdarwis-manager",
+          "appId": "1:506136115507:android:17b238a481d24728fda646",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "pokdarwis-manager",
+          "configurations": {
+            "android": "1:506136115507:android:17b238a481d24728fda646"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

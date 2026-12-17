@@ -1,0 +1,57 @@
+
+name: pokdarwis_manager
+description: "Aplikasi manajemen Pokdarwis"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  font_awesome_flutter: ^11.0.0
+
+  # Firebase
+  firebase_core: ^5.0.0
+  firebase_auth: ^7.0.0
+  cloud_firestore: ^7.0.0
+  firebase_storage: ^14.0.1
+
+  # Image & File Upload (XAMPP)
+  image_picker: ^1.2.4
+  file_picker: ^10.3.3
+  http: ^1.6.0
+  path_provider: ^2.1.5
+
+  # Share invoice
+  share_plus: ^12.0.1
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  
+  syncfusion_flutter_xlsio: ^35.1.46
+  google_sign_in: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/logo_pokdarwis.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/logo_pokdarwis_adaptive.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/

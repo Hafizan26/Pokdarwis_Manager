@@ -1,0 +1,28 @@
+PATCH FIRESTORE OWNERID - POKDARWIS MANAGER
+
+ISI ZIP:
+- screens/paket_screen.dart
+- screens/pesanan_screen.dart
+- screens/tambah_addon_screen.dart
+- screens/tambah_paket_screen.dart
+- screens/tambah_pesanan_screen.dart
+- firestore.rules
+
+CARA MENERAPKAN:
+1. Backup folder lib/screens di project Flutter.
+2. Salin lima file .dart dari folder screens/ ke:
+   <project_flutter>/lib/screens/
+   Pilih Replace jika diminta.
+3. Buka Firebase Console > Firestore Database > Rules.
+4. Ganti seluruh isi Rules dengan isi file firestore.rules.
+5. Klik Publish.
+6. Jalankan aplikasi, login memakai akun Firebase Authentication masing-masing Pokdarwis.
+7. Tambahkan satu paket wisata, satu add-on, lalu satu pesanan untuk uji coba.
+
+PENTING:
+- Jangan menghapus atau mengganti file lain yang tidak ada di ZIP.
+- UID pemilik diambil otomatis dari FirebaseAuth.instance.currentUser!.uid.
+- Ketiga koleksi difilter dengan ownerId saat dibaca.
+- Aturan ini mengasumsikan data baru; dokumen lama tanpa ownerId tidak dapat dibaca sampai dimigrasikan.
+- Jika Firestore meminta index untuk query gabungan, ikuti tautan Create Index pada pesan error Firebase.
+- Ini patch sumber, belum dikompilasi di mesin Flutter pengguna. Jalankan dart format dan flutter analyze setelah menyalin.

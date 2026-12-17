@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsExistingDocument() {
+      return signedIn()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    function createsOwnDocument() {
+      return signedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function updatesOwnDocument() {
+      return ownsExistingDocument()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /paket_wisata/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /addon_wisata/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /pesanan/{documentId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument();
+      allow update: if updatesOwnDocument();
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /transaksi_keuangan/{transaksiId} {
+      allow create: if createsOwnDocument();
+      allow read: if ownsExistingDocument();
+      allow update, delete: if false;
+    }
+
+    match /pokdarwis/{pokdarwisId} {
+      allow read: if signedIn()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if createsOwnDocument();
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if false;
+    }
+
+    match /pengguna/{uid} {
+      allow read: if signedIn()
+        && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'pemilik'
+        && request.resource.data.status == 'aktif'
+        && request.resource.data.pokdarwisId is string
+        && getAfter(
+          /databases/$(database)/documents/pokdarwis/$(request.resource.data.pokdarwisId)
+        ).data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status;
+      allow delete: if false;
+    }
+
+    match /pengurus/{pengurusId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /anggota/{anggotaId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /arsip_dokumen/{arsipId} {
+      allow read: if ownsExistingDocument();
+      allow create: if createsOwnDocument()
+        && request.resource.data.pokdarwisId is string;
+      allow update: if updatesOwnDocument()
+        && request.resource.data.pokdarwisId == resource.data.pokdarwisId;
+      allow delete: if ownsExistingDocument();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
